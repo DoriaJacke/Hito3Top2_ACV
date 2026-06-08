@@ -7,7 +7,7 @@ Uso:
   locust -f locustfile.py --host=http://backend:8000
 
   # Modo headless — guardar resultados en CSV
-  locust -f locustfile.py \
+  -f locustfile.py \
     --host=http://backend:8000 \
     --users 1000 \
     --spawn-rate 50 \

@@ -1,0 +1,199 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "rate(http_request_duration_seconds_sum{handler=\"/flights\"}[1m]) / rate(http_request_duration_seconds_count{handler=\"/flights\"}[1m])",
+          "legendFormat": "Latencia media /flights",
+          "refId": "A"
+        }
+      ],
+      "title": "Tiempo promedio de respuesta — GET /flights",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{handler=\"/flights\"}[1m])) by (le))",
+          "legendFormat": "P95 /flights",
+          "refId": "A"
+        }
+      ],
+      "title": "Latencia P95 — GET /flights",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[1m]))",
+          "legendFormat": "RPS total",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{handler=\"/flights\"}[1m]))",
+          "legendFormat": "RPS /flights",
+          "refId": "B"
+        }
+      ],
+      "title": "Requests por segundo (RPS)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "percentunit",
+          "max": 1,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum(rate(cache_hits_total[1m])) / (sum(rate(cache_hits_total[1m])) + sum(rate(cache_misses_total[1m])))",
+          "legendFormat": "Cache Hit Ratio global",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(cache_hits_total{endpoint=\"flights\"}[1m])) / (sum(rate(cache_hits_total{endpoint=\"flights\"}[1m])) + sum(rate(cache_misses_total{endpoint=\"flights\"}[1m])))",
+          "legendFormat": "Hit Ratio /flights",
+          "refId": "B"
+        }
+      ],
+      "title": "Cache Hit Ratio",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "id": 5,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{cpu=\"total\",id=\"/\"}[1m]))",
+          "legendFormat": "cgroup=/",
+          "refId": "A"
+        },
+        {
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{cpu=\"total\",id=\"/docker\"}[1m]))",
+          "legendFormat": "cgroup=/docker",
+          "refId": "B"
+        },
+        {
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{cpu=\"total\",id=\"/restricted\"}[1m]))",
+          "legendFormat": "cgroup=/restricted",
+          "refId": "C"
+        }
+      ],
+      "title": "Uso de CPU (cAdvisor cgroups)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "container_memory_usage_bytes{id=\"/\"}",
+          "legendFormat": "cgroup=/",
+          "refId": "A"
+        },
+        {
+          "expr": "container_memory_usage_bytes{id=\"/docker\"}",
+          "legendFormat": "cgroup=/docker",
+          "refId": "B"
+        },
+        {
+          "expr": "container_memory_usage_bytes{id=\"/restricted\"}",
+          "legendFormat": "cgroup=/restricted",
+          "refId": "C"
+        }
+      ],
+      "title": "Uso de memoria (cAdvisor cgroups)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+      "id": 7,
+      "options": {
+        "content": "### Pruebas comparativas\n\n1. **Sin Redis:** `CACHE_ENABLED=false docker compose up -d backend` → Locust `--csv=results/before`\n2. **Con Redis:** `CACHE_ENABLED=true docker compose up -d backend` → Locust `--csv=results/after`\n3. **Tabla:** `python scripts/compare_results.py`\n\nCapturar este dashboard durante cada prueba de 5 min.",
+        "mode": "markdown"
+      },
+      "title": "Guía de pruebas before/after",
+      "type": "text"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["skyconnect", "hito3"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "SkyConnect Airlines — Observabilidad",
+  "uid": "skyconnect-obs",
+  "version": 1
+}

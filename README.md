@@ -23,14 +23,22 @@ docker compose up --build
 | Locust      | http://localhost:8089        |
 | Prometheus  | http://localhost:9090        |
 | Grafana     | http://localhost:3001 (admin/admin) |
+| cAdvisor    | http://localhost:8080        |
 
-## Ejecutar prueba de carga (modo headless)
+Dashboard Grafana: **SkyConnect Airlines → SkyConnect Airlines — Observabilidad**
+
+## Pruebas comparativas (sin Redis vs con Redis)
+
+### 1. Línea base — sin caché (`before`)
 
 ```bash
 mkdir -p locust/results
 
+# Deshabilitar Redis en el backend (simula sistema original)
+CACHE_ENABLED=false docker compose up -d --build backend
+
 docker compose run --rm locust \
-  locust -f locustfile.py \
+  -f locustfile.py \
   --host=http://backend:8000 \
   --users 1000 \
   --spawn-rate 50 \
@@ -39,22 +47,64 @@ docker compose run --rm locust \
   --csv=results/before
 ```
 
-Los resultados quedan en `locust/results/before_stats.csv`.
+Durante la prueba, capturar pantallas de Grafana (CPU, memoria, latencia).
+
+### 2. Optimizado — con Redis (`after`)
+
+```bash
+# Rehabilitar caché
+CACHE_ENABLED=true docker compose up -d --build backend
+
+# Vaciar caché previa (opcional, para medir miss inicial limpio)
+docker compose exec redis redis-cli FLUSHDB
+
+docker compose run --rm locust \
+  -f locustfile.py \
+  --host=http://backend:8000 \
+  --users 1000 \
+  --spawn-rate 50 \
+  --run-time 5m \
+  --headless \
+  --csv=results/after
+```
+
+### 3. Generar tabla comparativa
+
+```bash
+python scripts/compare_results.py
+```
+
+Salida Markdown con latencia media, P95, RPS y errores de `/flights`.
+
+## Métricas de observabilidad (Prometheus + Grafana)
+
+| Métrica | Origen |
+|---------|--------|
+| Latencia media `/flights` | `http_request_duration_seconds` (backend) |
+| Latencia P95 | Histograma `http_request_duration_seconds` |
+| RPS | `http_requests_total` |
+| CPU por contenedor | cAdvisor → `container_cpu_usage_seconds_total` |
+| Memoria por contenedor | cAdvisor → `container_memory_usage_bytes` |
+| Cache Hit Ratio | `cache_hits_total / (cache_hits_total + cache_misses_total)` |
+
+Endpoint de métricas del backend: http://localhost:8000/metrics
 
 ## Estructura del proyecto
 
 ```
 skyconnect/
-  backend/          FastAPI + SQLAlchemy
+  backend/          FastAPI + SQLAlchemy + Redis
   frontend/         React + Vite + Bootstrap
   db/
     init.sql        Esquema + seed (3 aviones, 8 rutas, 200 vuelos, 500 reservas)
   locust/
     locustfile.py   Script de pruebas de carga
-    results/        Resultados CSV de Locust (generado al ejecutar)
+    results/        Resultados CSV de Locust (before / after)
   monitoring/
     prometheus/     prometheus.yml
-    grafana/        Provisioning de dashboards
+    grafana/        Provisioning + dashboard JSON
+  scripts/
+    compare_results.py  Tabla comparativa before/after
   docker-compose.yml
 ```
 
@@ -65,8 +115,17 @@ GET /flights
 ```
 
 Ejecuta un JOIN sobre `flights`, `routes`, `aircraft` y `bookings` para calcular
-asientos disponibles. Bajo 1.000 usuarios concurrentes es el principal cuello de
-botella del sistema.
+asientos disponibles. Con Redis, el resultado se cachea 60 s en la clave
+`skyconnect:flights:all`.
+
+## Variables de entorno del backend
+
+| Variable | Default | Descripción |
+|----------|---------|-------------|
+| `CACHE_ENABLED` | `true` | `false` desactiva Redis (prueba baseline) |
+| `CACHE_TTL_FLIGHTS` | `60` | TTL en segundos para `/flights` |
+| `CACHE_TTL_ROUTES` | `300` | TTL para `/routes` |
+| `CACHE_TTL_AIRCRAFT` | `300` | TTL para `/aircraft` |
 
 ## Datos precargados
 
@@ -76,10 +135,6 @@ botella del sistema.
 | routes    | 8         |
 | flights   | 200       |
 | bookings  | ~500      |
-
-La ocupación de los vuelos varía según proximidad:
-vuelos próximos (≤7 días) tienen entre 50–85% de asientos ocupados,
-vuelos lejanos (>30 días) entre 2–12%.
 
 ---
 

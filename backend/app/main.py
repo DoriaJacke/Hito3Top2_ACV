@@ -3,6 +3,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
@@ -14,9 +15,10 @@ logger = logging.getLogger("skyconnect")
 app = FastAPI(
     title="SkyConnect Airlines API",
     description=(
-        "Sistema base para Hito 3 — Optimización con Redis.\n\n"
-        "**NOTA PARA EL ALUMNO:** este es el sistema base sin caché. "
-        "El endpoint `GET /flights` es el cuello de botella a optimizar."
+        "Sistema optimizado para Hito 3 — Caché Redis + métricas Prometheus.\n\n"
+        "Los endpoints `GET /flights`, `GET /routes` y `GET /aircraft` "
+        "utilizan Redis como capa de caché (cache-aside).\n\n"
+        "Para pruebas sin caché: `CACHE_ENABLED=false`."
     ),
     version="1.0.0",
 )
@@ -27,6 +29,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+Instrumentator(
+    should_group_status_codes=False,
+    should_ignore_untemplated=True,
+    excluded_handlers=["/metrics", "/health"],
+).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
 app.include_router(flights.router)
 app.include_router(routes.router)

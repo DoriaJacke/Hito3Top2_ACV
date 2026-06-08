@@ -8,9 +8,9 @@ scrape_configs:
       - targets: ["backend:8000"]
     metrics_path: /metrics
 
-  - job_name: "postgres"
+  - job_name: "cadvisor"
     static_configs:
-      - targets: ["db:5432"]
+      - targets: ["cadvisor:8080"]
 
   - job_name: "prometheus"
     static_configs:
