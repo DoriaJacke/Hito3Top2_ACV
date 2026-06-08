@@ -32,7 +32,7 @@ Start-Sleep -Seconds 150
 Write-Pause "CAPTURA 4 (con Redis): estado final" 90
 
 Wait-Job -Job $job | Out-Null
-Receive-Job -Job $job
+Receive-Job -Job $job -ErrorAction SilentlyContinue | Out-Host
 Remove-Job -Job $job -Force
 
 python "$PSScriptRoot\compare_results.py"

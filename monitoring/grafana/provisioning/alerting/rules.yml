@@ -1,0 +1,169 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: skyconnect-sla
+    folder: SkyConnect Airlines
+    interval: 1m
+    rules:
+      - uid: skyconnect_p95_high
+        title: SLA - P95 GET /flights > 500 ms
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{handler="/flights"}[1m])) by (le))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0.5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: skyconnect-obs
+        panelId: 2
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          description: Umbral SLA del enunciado. Revisar carga, Redis y backend.
+          summary: La latencia P95 de GET /flights supera 500 ms.
+        labels:
+          service: skyconnect
+          severity: warning
+        isPaused: false
+
+      - uid: skyconnect_cache_low
+        title: SLA - Cache Hit Ratio /flights < 70%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: sum(rate(cache_hits_total{endpoint="flights"}[1m])) / (sum(rate(cache_hits_total{endpoint="flights"}[1m])) + sum(rate(cache_misses_total{endpoint="flights"}[1m])))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0.7
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: skyconnect-obs
+        panelId: 4
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          description: Requisito de aprobación del Hito 3. Verificar Redis y TTL.
+          summary: El Cache Hit Ratio de /flights cayó bajo 70%.
+        labels:
+          service: skyconnect
+          severity: critical
+        isPaused: false
+
+      - uid: skyconnect_http_5xx
+        title: SLA - Errores HTTP 5xx detectados
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: sum(rate(http_requests_total{status=~"5.."}[1m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        dashboardUid: skyconnect-obs
+        panelId: 3
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          description: Revisar logs del backend y estado de PostgreSQL/Redis.
+          summary: El backend está respondiendo con errores HTTP 5xx.
+        labels:
+          service: skyconnect
+          severity: critical
+        isPaused: false

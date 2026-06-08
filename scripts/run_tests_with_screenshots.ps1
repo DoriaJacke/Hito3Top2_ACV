@@ -60,7 +60,7 @@ Start-Sleep -Seconds 150
 Write-Pause "CAPTURA 2 (sin Redis): estado final de la prueba (ultimos minutos)" 90
 
 Wait-Job -Job $locustBefore | Out-Null
-Receive-Job -Job $locustBefore
+Receive-Job -Job $locustBefore -ErrorAction SilentlyContinue | Out-Host
 Remove-Job -Job $locustBefore -Force
 Write-Host "Prueba BEFORE finalizada." -ForegroundColor Green
 
@@ -96,7 +96,7 @@ Start-Sleep -Seconds 150
 Write-Pause "CAPTURA 4 (con Redis): estado final + Cache Hit Ratio alto" 90
 
 Wait-Job -Job $locustAfter | Out-Null
-Receive-Job -Job $locustAfter
+Receive-Job -Job $locustAfter -ErrorAction SilentlyContinue | Out-Host
 Remove-Job -Job $locustAfter -Force
 Write-Host "Prueba AFTER finalizada." -ForegroundColor Green
 
