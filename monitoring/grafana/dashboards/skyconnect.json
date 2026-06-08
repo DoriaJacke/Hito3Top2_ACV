@@ -88,7 +88,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 8 },
       "id": 4,
       "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
@@ -111,11 +111,33 @@
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 8 },
+      "id": 9,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum(rate(cache_misses_total[1m])) by (endpoint)",
+          "legendFormat": "misses/s — {{endpoint}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Cache Misses — cache_misses_total",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
           "unit": "percent"
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
       "id": 5,
       "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
@@ -147,7 +169,7 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 8 },
       "id": 6,
       "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
       "targets": [
@@ -171,12 +193,37 @@
       "type": "timeseries"
     },
     {
+      "datasource": { "type": "datasource", "uid": "-- Grafana --" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 16 },
+      "id": 8,
+      "options": {
+        "alertInstanceLabelFilter": "service=skyconnect",
+        "alertName": "",
+        "dashboardAlerts": true,
+        "groupBy": [],
+        "groupMode": "default",
+        "maxItems": 10,
+        "sortOrder": 1,
+        "stateFilter": {
+          "error": true,
+          "firing": true,
+          "noData": true,
+          "normal": true,
+          "pending": true
+        },
+        "viewMode": "list"
+      },
+      "title": "Alertas SLA — vinculadas a este dashboard",
+      "type": "alertlist"
+    },
+    {
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": {
         "defaults": {},
         "overrides": []
       },
-      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 16 },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 23 },
       "id": 7,
       "options": {
         "content": "### Pruebas comparativas\n\n1. **Sin Redis:** `CACHE_ENABLED=false docker compose up -d backend` → Locust `--csv=results/before`\n2. **Con Redis:** `CACHE_ENABLED=true docker compose up -d backend` → Locust `--csv=results/after`\n3. **Tabla:** `python scripts/compare_results.py`\n\nCapturar este dashboard durante cada prueba de 5 min.",
@@ -184,6 +231,14 @@
       },
       "title": "Guía de pruebas before/after",
       "type": "text"
+    }
+  ],
+  "links": [
+    {
+      "title": "Reglas de alerta SLA",
+      "type": "link",
+      "icon": "bell",
+      "url": "/alerting/list?search=skyconnect-sla"
     }
   ],
   "refresh": "10s",

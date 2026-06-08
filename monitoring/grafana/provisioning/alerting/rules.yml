@@ -53,6 +53,8 @@ groups:
         execErrState: Error
         for: 2m
         annotations:
+          __dashboardUid__: skyconnect-obs
+          __panelId__: "2"
           description: Umbral SLA del enunciado. Revisar carga, Redis y backend.
           summary: La latencia P95 de GET /flights supera 500 ms.
         labels:
@@ -107,6 +109,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
+          __dashboardUid__: skyconnect-obs
+          __panelId__: "4"
           description: Requisito de aprobación del Hito 3. Verificar Redis y TTL.
           summary: El Cache Hit Ratio de /flights cayó bajo 70%.
         labels:
@@ -161,6 +165,8 @@ groups:
         execErrState: Error
         for: 1m
         annotations:
+          __dashboardUid__: skyconnect-obs
+          __panelId__: "3"
           description: Revisar logs del backend y estado de PostgreSQL/Redis.
           summary: El backend está respondiendo con errores HTTP 5xx.
         labels:

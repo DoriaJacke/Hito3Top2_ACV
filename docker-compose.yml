@@ -116,6 +116,7 @@ services:
   grafana:
     image: grafana/grafana:11.0.0
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "/entrypoint-wrapper.sh"]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -123,6 +124,7 @@ services:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./monitoring/grafana/entrypoint.sh:/entrypoint-wrapper.sh:ro
     ports:
       - "3001:3000"
     depends_on:
